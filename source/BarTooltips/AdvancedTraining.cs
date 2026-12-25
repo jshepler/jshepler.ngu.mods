@@ -36,14 +36,16 @@ namespace jshepler.ngu.mods.BarTooltips
             if (targetLevel > currentLevel)
             {
                 var secondsToTarget = (targetLevel - currentLevel) / 50.0;
+                //var method3seconds = (targetLevel - currentLevel) / 50.0;
 
                 if (character.wishes.wishes[190].level == 0)
                 {
                     var currentProgress = character.advancedTraining.barProgress[id];
                     secondsToTarget = Calculators.AdvancedTrainingCalculators[id].TimeToTarget(currentLevel, targetLevel, energy, currentProgress);
+                    //method3seconds = Calculators.AdvancedTrainingCalculators[id].method3(currentLevel, targetLevel, energy, currentProgress);
                 }
 
-                var ttt = Tooltips.BuildTimeToTargetText(secondsToTarget);
+                var ttt = Tooltips.BuildTimeToTargetText(secondsToTarget);//, method3seconds);
                 message += $"\n{ttt}";
             }
 

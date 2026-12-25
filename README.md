@@ -231,6 +231,8 @@ If it continues to stay disconnected, please send me the `...\Steam\steamapps\co
 
     press escape to cancel "selection mode"
 
+    can drag/drop accessories around in the loadout
+
 34. shift-right-click questing button to toggle automate manual major quest: auto-collect items, auto-complete quest, auto-start new major quest, auto-use butter (option in cfg file)
 
     if have the AP purchase "Go To Quest Zone", will auto change to quest zone
@@ -259,7 +261,7 @@ If it continues to stay disconnected, please send me the `...\Steam\steamapps\co
 
     current bars: time machine (both bars), advanced training, augments, NGUs (control-alt-click to do all energy or magic bars)
 
-39. LeftShift-R, LeftShift-T, LeftShift-F removes all of the respective resource from the currently viewed feature (instead of all features)
+39. Shift-R, Shift-T, Shift-F removes all of the respective resource from the currently viewed feature (instead of all features)
 
     currently implemented: basic training, augs, adv training, time machine, blood magic rituals, wandoos, ngu, hacks, wishes
 
@@ -277,15 +279,15 @@ If it continues to stay disconnected, please send me the `...\Steam\steamapps\co
 
     (persisted in save)
 
-44. change daycare bars from "Levels Gained" to show the level the item will be if taken out; if non-macguffin, shows time remaining until level 100. also adds item's current time per level to tooltip
+44. change daycare bars from "Levels Gained" to show the level the item will be if taken out; if non-macguffin, shows time remaining until level 100. also adds item's current time per level to tooltip as well as how long the item has been in daycare
 
 45. fixed bug with basic training's auto advance toggle state not being saved or applied on load
 
 46. test fix (only for energy NGUs) for when calculating how much of cap value to allocate when clicking an NGU's cap button to not clip the cap value to hard-cap
 
-47. when a piece of equipment is maxed (level 100), automatically enables the item filter for that item (except looties and pendants)
+47. when an item is maxed (level 100), automatically enables the item filter for that item; a notification is shown when an item is filtered
 
-    exceptions: looties, pendants, flubber, wanderer's cane, gerbil (sad-only)
+    exceptions: looties, pendants, flubber, wanderer's cane, gerbil (sad-only), giant seed, wandoos 98/xl, glop and ingredients, and quest items
 
 48. display all Fibonacci perk unlocks, green are unlocked, red are locked
 
@@ -986,6 +988,7 @@ If it continues to stay disconnected, please send me the `...\Steam\steamapps\co
 243. adds keybinds to equip loadouts - press alt-# to equip loadout#, works in:
   - inventory
   - adventure
+  - advanced training
   - ygg
   - cooking
 
@@ -1007,7 +1010,7 @@ If it continues to stay disconnected, please send me the `...\Steam\steamapps\co
 
 250. autosave 30s before muffin ends - useful if missed/forgot the rebirth before it ends
 
-251. ygg breakdowns - hold alt on eat/harvest tooltips - uses current numbers/gear/settings
+251. ygg breakdowns - hold alt on eat/harvest tooltips - uses current numbers/gear/settings; press up/dn arrows to change tier (just for the tooltip calcs)
 
 252. proper scaling of mod popups based on game window resolution and windows dpi scaling
   - experimental option in cfg file to apply an additional modifier to scale mod pops more/less
@@ -1016,7 +1019,7 @@ If it continues to stay disconnected, please send me the `...\Steam\steamapps\co
 
 254. added total gold tossed (into money pit) to the Info 'n Stuff | Misc Stats screen (vanilla already tracks it, may as well display it)
 
-255. pause/unpause game using the pause key - only pauses game timers, can still go around looking at stuff and doing things that don't rely on timers
+255. pause/unpause game using the pause key (or ctrl-alt-p) - only pauses game timers, can still go around looking at stuff and doing things that don't rely on timers
 
 256. shift-click the `Set Autoadvancer Zone` to toggle if it triggers 20s after start of rebirth or not (red = disabled); useful during challenges
 
@@ -1060,7 +1063,7 @@ If it continues to stay disconnected, please send me the `...\Steam\steamapps\co
 
 268. adds total ITOPOD kills to the info 'n stuff - misc stats screen, replacing Highest Damage in a Single Hit
 
-269. modified the normal theme for the rebirth and adventure screens to make the background blue and the info panels the dark theme
+269. modified the normal theme for the rebirth, adventure, and wandoos screens to make the background blue and the info panels the dark theme
 
       added as an experimental option (ShepsTheme), default disabled
 
@@ -1083,3 +1086,35 @@ If it continues to stay disconnected, please send me the `...\Steam\steamapps\co
 277. fix game bug that wasn't counting online titan AKs for "Titans Defeated" on the misc stats screen
 
 278. changed the item set completion tooltips and notifications to show the total exp/ap gain instead of the base (contributed by discord user shadowevil)
+
+279. BT min level and time remaining until max cap reduction
+
+280. time remaining until next BT skill unlocks
+
+281. AP gained to pit messages
+
+282. selective boosting - press q/w/e instead of a when boosting an item to only use p/t/s boosts
+
+283. added tooltip to BT button that displays total allocated energy/caps
+
+284. disables buy button for hearts already gotten; hold alt to temp enable them
+
+285. added experimental
+
+286. (experimental) cfg option, IdleBehavior, that will prevent screen or computer from going to sleep
+
+287. block auto boost/merge by alt-click/ctl-alt-clicking an equipped item or in merge slot; it's actually the slot that's marked, not the item
+
+288. before BT caps are reduced to all 1s, the BT button has a tooltip that shows the total energy allocated/caps
+
+289. cfg option for troll kitty to use the same image as current daycare kitty
+
+290. the evil/sad buttons now have tooltips that list the requirements to jump to evil/sad and if you meet them (green) or not (red)
+
+291. adds total remaining seeds needed to reach tier 10 and 24 (when unlocked)
+
+292. option in cfg file to change gerbil's name
+
+293. added [L]ocked indicator in front of titan names in the adventure button tooltip so can know when t6-t9 unlock quests have been completed
+
+294. after consuming a wandoows 98/xl item to gain a level in the respective OS, if level 0, the item no longer gets removed

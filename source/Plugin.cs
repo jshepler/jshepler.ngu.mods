@@ -26,7 +26,7 @@ namespace jshepler.ngu.mods
         internal static readonly Color ButtonColor_Red = new Color32(216, 46, 63, 255); // #d82e3f
         internal static readonly Color ButtonColor_LightBlue = new Color32(99, 202, 216, 255); // #63cad8
 
-        internal const string TEXT_GREEN = "#28cc2d";
+        internal const string TEXT_GREEN = "#008000";//"#28cc2d";
         internal const string TEXT_YELLOW = "#fff44f";
         internal const string TEXT_RED = "#d82e3f";
         internal const string TEXT_LIGHT_BLUE = "#63cad8";

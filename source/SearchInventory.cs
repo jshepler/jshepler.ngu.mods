@@ -102,7 +102,7 @@ namespace jshepler.ngu.mods
             __instance.image.color = hasMatch(itemId) ? Color.white : Color.gray;
         }
 
-        [HarmonyPostfix, HarmonyPatch(typeof(LoadoutController), "updateItem")]
+        [HarmonyPostfix, HarmonyPatch(typeof(LoadoutController), "updateItem"), HarmonyPriority(Priority.Last)]
         private static void LoadoutController_updateItem_postfix(LoadoutController __instance)
         {
             var id = __instance.id;
@@ -114,7 +114,8 @@ namespace jshepler.ngu.mods
                 return;
 
             var itemId = Plugin.Character.inventory.GetItem(id).id;
-            __instance.image.color = hasMatch(itemId) ? Color.white : Color.gray;
+            if (!hasMatch(itemId))
+                __instance.image.color = Color.gray;
         }
 
         private static MethodInfo _getEffectName = typeof(InventoryController).GetMethod("effectName", BindingFlags.Instance | BindingFlags.NonPublic);

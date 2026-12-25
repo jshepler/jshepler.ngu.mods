@@ -1,7 +1,9 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Reflection.Emit;
 using HarmonyLib;
 using jshepler.ngu.mods.GameData;
+using UnityEngine.TextCore;
 
 namespace jshepler.ngu.mods
 {
@@ -200,5 +202,30 @@ namespace jshepler.ngu.mods
 
             return $"\n<b>Time to max Tier:</b> {NumberOutput.timeOutput(secondsToMaxTier)}";
         }
+
+        [HarmonyPostfix, HarmonyPatch(typeof(FruitController), "unlockInfo")]
+        private static void FruitController_unlockInfo_postfix(FruitController __instance, ref string ___message)
+        {
+            var id = __instance.id;
+            var fruit = __instance.character.yggdrasil.fruits[id];
+            if (fruit.maxTier == 0 || fruit.maxTier >= 24)
+                return;
+
+            var baseCost = __instance.character.yggdrasilController.baseSeedCost[id];
+            ___message += "\n";
+
+            if (fruit.maxTier < 9)
+            {
+                var total10 = baseCost * (SumSquares(10) - SumSquares(fruit.maxTier));
+                ___message += $"\n<b>Total to reach Max Tier 10:</b> {__instance.character.display(total10)} seeds";
+            }
+
+            var total24 = baseCost * (SumSquares(24) - SumSquares(fruit.maxTier));
+            ___message += $"\n<b>Total to reach Max Tier 24:</b> {__instance.character.display(total24)} seeds";
+
+            __instance.tooltip.showTooltip(___message);
+        }
+
+        static long SumSquares(long n) => n * (n + 1) * (2 * n + 1) / 6;
     }
 }

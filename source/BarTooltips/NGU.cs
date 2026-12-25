@@ -26,7 +26,8 @@ namespace jshepler.ngu.mods.BarTooltips
 
                 var currentProgress = __instance.GetProgress();
                 var secondsToTarget = Calculators.NGU_EnergyCalculators[id].TimeToTarget(currentLevel, targetLevel, energy, currentProgress);
-                var ttt = Tooltips.BuildTimeToTargetText(secondsToTarget);
+                //var method3seconds = Calculators.NGU_EnergyCalculators[id].method3(currentLevel, targetLevel, energy, currentProgress);
+                var ttt = Tooltips.BuildTimeToTargetText(secondsToTarget);//, method3seconds);
                 ___message += $"\n{ttt}";
             }
 
@@ -40,7 +41,7 @@ namespace jshepler.ngu.mods.BarTooltips
 
             if (!Plugin.Character.challenges.blindChallenge.inChallenge)
             {
-                var currentCap = Calculators.NGU_EnergyCalculators[id].ResourceFromLevel(currentLevel);
+                var currentCap = Calculators.NGU_EnergyCalculators[id].ResourceFromLevel(currentLevel + 1);
                 var capMessage = Tooltips.BuildCurrentCapText(currentCap, overCappedDuration, ppt);
                 ___message += $"\n\n{capMessage}";
             }
@@ -65,7 +66,8 @@ namespace jshepler.ngu.mods.BarTooltips
 
                 var currentProgress = __instance.GetProgress();
                 var secondsToTarget = Calculators.NGU_MagicCalculators[id].TimeToTarget(currentLevel, targetLevel, magic, currentProgress);
-                var ttt = Tooltips.BuildTimeToTargetText(secondsToTarget);
+                //var method3seconds = Calculators.NGU_MagicCalculators[id].method3(currentLevel, targetLevel, magic, currentProgress);
+                var ttt = Tooltips.BuildTimeToTargetText(secondsToTarget);//, method3seconds);
                 ___message += $"\n{ttt}";
             }
 
@@ -79,7 +81,7 @@ namespace jshepler.ngu.mods.BarTooltips
 
             if (!Plugin.Character.challenges.blindChallenge.inChallenge)
             {
-                var currentCap = Calculators.NGU_MagicCalculators[id].ResourceFromLevel(currentLevel);
+                var currentCap = Calculators.NGU_MagicCalculators[id].ResourceFromLevel(currentLevel + 1);
                 var capMessage = Tooltips.BuildCurrentCapText(currentCap, overCappedDuration, ppt);
                 ___message += $"\n\n{capMessage}";
             }

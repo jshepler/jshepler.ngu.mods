@@ -1,5 +1,7 @@
-﻿using HarmonyLib;
+﻿using System.Linq;
+using HarmonyLib;
 using UnityEngine;
+using UnityEngine.TextCore;
 
 namespace jshepler.ngu.mods.BarTooltips
 {
@@ -55,8 +57,26 @@ namespace jshepler.ngu.mods.BarTooltips
                 text += $"\n\n<b>% Allocated:</b> {capPct}%"
                     + $"\n   (ppt: {ppt:0.0000000} = {tpb}t/bar)";
 
+            //text += $"\n\n progress: {__instance.character.bloodMagic.ritual[id].progress}";
+
             __instance.tooltip.showTooltip(text);
             return false;
+        }
+
+        [HarmonyPrefix, HarmonyPatch(typeof(BloodMagicController), "updateBloodMagic")]
+        private static void updateBloodMagic(BloodMagicController __instance)
+        {
+            var id = __instance.id;
+            if (__instance.character.bloodMagic.ritual[id].progress < 0)
+                __instance.character.bloodMagic.ritual[id].progress = 0;
+        }
+
+        //[HarmonyPostfix, HarmonyPatch(typeof(ButtonShower), "updateButtons")]
+        private static void updateButtons(ButtonShower __instance)
+        {
+            var rituals = __instance.character.bloodMagic.ritual;
+            var showRed = rituals.Any(r => r.progress < 0f);
+            __instance.bloodMagic.image.color = showRed ? Plugin.ButtonColor_Red : Color.white;
         }
     }
 }

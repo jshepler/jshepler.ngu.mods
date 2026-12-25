@@ -1,7 +1,9 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Reflection;
 using System.Reflection.Emit;
 using HarmonyLib;
+using UnityEngine;
 using UnityEngine.Events;
 
 namespace jshepler.ngu.mods
@@ -117,6 +119,41 @@ namespace jshepler.ngu.mods
         private static void autoSave()
         {
             AutoSaves.DoSave("AP_Purchase");
+        }
+
+
+        // disables buy button for hearts already have, hold alt to temp enable them
+
+        private static int[] _heartIds = [119, 129, 162, 171, 196, 212, 293, 297, 344, 390];
+        private static int[] _heartPurchIds = [11, 14, 31, 33, 38, 42, 50, 63, 70, 80];
+        private static bool _forceShow = false;
+
+        [HarmonyPrepare, HarmonyPatch]
+        private static void prep(MethodBase method)
+        {
+            if (method != null)
+                return;
+
+            Plugin.OnUpdate += delegate
+            {
+                if (Plugin.AltIsDown != _forceShow)
+                {
+                    _forceShow = !_forceShow;
+                    Plugin.Character.allArbitrary.updateMenu();
+                }
+            };
+        }
+
+        [HarmonyPostfix, HarmonyPatch(typeof(ArbitraryController), "shouldDisableBuyButton")]
+        private static void ArbitraryController_shouldDisableBuyButton_postfix(ArbitraryController __instance, ref bool __result)
+        {
+            var id = __instance.id;
+            var index = Array.IndexOf(_heartPurchIds, id);
+            if (index == -1)
+                return;
+
+            if (Plugin.Character.inventory.itemList.itemDropped[_heartIds[index]] && !_forceShow)
+                __result = true;
         }
     }
 }

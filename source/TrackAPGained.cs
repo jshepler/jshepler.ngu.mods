@@ -46,10 +46,15 @@ namespace jshepler.ngu.mods
         private static MethodInfo _addAP64 = typeof(Character).GetMethod("addAP", [typeof(long)]);
         private static FieldInfo _curArbitraryPoints = typeof(Arbitrary).GetField("curArbitraryPoints");
 
+        private static long _lastPitAP = 0L;
+
         internal static long TrackGain(long amount, int source)
         {
             if (source >= 0 && source < SOURCE_COUNT)
                 _sourcesThisRB[source] += amount;
+
+            if (source == APSource.MoneyPit)
+                _lastPitAP = amount;
 
             return amount;
         }
@@ -182,6 +187,12 @@ namespace jshepler.ngu.mods
                 .Insert(Transpilers.EmitDelegate((long l) => TrackGain(l, APSource.MoneyPit)));
 
             return cm.InstructionEnumeration();
+        }
+
+        [HarmonyPostfix, HarmonyPatch(typeof(PitController), "oneTossReward")]
+        private static void PitController_oneTossReward_postfix(ref string ___message)
+        {
+            ___message += $"\nYou gain {_lastPitAP} AP!";
         }
 
         [HarmonyTranspiler, HarmonyPatch(typeof(Rebirth), "awardAP")]

@@ -19,9 +19,14 @@ namespace jshepler.ngu.mods.BarTooltips
             return text;
         }
 
-        internal static string BuildTimeToTargetText(double secondsToTarget)
+        internal static string BuildTimeToTargetText(double secondsToTarget, double method3Seconds = 0.0)
         {
-            return $"<b>Time to Target:</b> {NumberOutput.timeOutput(secondsToTarget)}";
+            var text = $"<b>Time to Target:</b> {NumberOutput.timeOutput(secondsToTarget)}";
+
+            //if (method3Seconds != 0.0)
+            //    text += $"\n         (method3): {NumberOutput.timeOutput(method3Seconds)}";
+
+            return text;
         }
     }
 }

@@ -1,5 +1,4 @@
-﻿using System.Linq;
-using System.Reflection;
+﻿using System.Reflection;
 using HarmonyLib;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -35,24 +34,24 @@ namespace jshepler.ngu.mods
             _multiLoadoutController = __instance.inventoryController.loadoutsController;
             _loadoutTabButton = __instance.inventoryController.loadoutTabButton;
 
-            var handler = __instance.gameObject.AddComponent<ClickHandlerComponent>();
-            
-            handler.OnRightClick(e =>
-            {
-                __instance.SetInventorySlotId(EMPTY_SLOT_ID);
-                __instance.updateItem();
-                Plugin.Character.inventoryController.updateLoadoutButtons();
-            });
+            __instance.gameObject.AddComponent<ClickHandlerComponent>()
+                .OnRightClick(e =>
+                    {
+                        __instance.SetInventorySlotId(EMPTY_SLOT_ID);
+                        __instance.updateItem();
+                        Plugin.Character.inventoryController.updateLoadoutButtons();
+                    })
+                .OnLeftClick(e =>
+                    {
+                        if (_slotBeingAssigned != null)
+                            return;
 
-            handler.OnLeftClick(e =>
-            {
-                if (_slotBeingAssigned != null)
-                    return;
+                        _slotBeingAssigned = __instance;
+                        _multiLoadoutController.hidePanel();
+                        UpdateLoadoutsButton();
+                    });
 
-                _slotBeingAssigned = __instance;
-                _multiLoadoutController.hidePanel();
-                UpdateLoadoutsButton();
-            });
+            __instance.gameObject.AddComponent<LoadoutItemDragDrop>().controller = __instance;
 
             Plugin.OnUpdate += (o, e) =>
             {

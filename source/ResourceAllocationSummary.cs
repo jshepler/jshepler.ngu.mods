@@ -23,8 +23,12 @@ namespace jshepler.ngu.mods
                 return true;
             }
 
-            var text = $"{buildEnergySummary()}\n\n\n{buildMagicSummary()}";
-            if(Plugin.Character.res3.capRes3 >= 10000)
+            var text = $"{buildEnergySummary()}";
+
+            if (Plugin.Character.magic.capMagic >= 10000)
+                text += $"\n\n\n{buildMagicSummary()}";
+
+            if (Plugin.Character.res3.capRes3 >= 10000)
                 text += $"\n\n\n{buildRes3Summary()}";
 
             Plugin.SetTooltipFont(Fonts.LiberationMono_Regular);

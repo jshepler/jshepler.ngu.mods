@@ -75,7 +75,8 @@ namespace jshepler.ngu.mods
         private static void DaycareItemController_timeLeftMessage_postfix(ref string __result, DaycareItemController __instance)
         {
             var character = __instance.character;
-            var item = character.inventory.daycare[__instance.id];
+            var slotId = __instance.id;
+            var item = character.inventory.daycare[slotId];
 
             var r = (double)__instance.daycareRate(item);
             var b = (double)character.allDiggers.totalDaycareBonus();
@@ -85,10 +86,13 @@ namespace jshepler.ngu.mods
 
             __result += $"\n<b>Time per level:</b> {NumberOutput.timeOutput(secondsPerLevel)} ({levelsPerDay:#,##0.0} levels/day)";
 
-            if(Input.GetKey(KeyCode.LeftAlt) || Input.GetKey(KeyCode.RightAlt))
+            if (Input.GetKey(KeyCode.LeftAlt) || Input.GetKey(KeyCode.RightAlt))
                 __result += $"\n   base: {NumberOutput.timeOutput(baseTime)}"
                     + $"\n   time modifier: x {timeModifier():#,##0.0###} ({NumberOutput.timeOutput(r)})"
-                    + $"\n   speed divider: / {b:#,##0.0###} ({NumberOutput.timeOutput(secondsPerLevel)})";
+                    + $"\n   speed divider: / {b:#,##0.0###} ({NumberOutput.timeOutput(secondsPerLevel)})"
+                    + "\n";
+
+            __result += $"\n<b>Time in daycare:</b> {NumberOutput.timeOutput(character.inventory.daycareTimers[slotId].totalseconds)}";
         }
 
         private static float timeModifier()

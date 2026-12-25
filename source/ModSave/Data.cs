@@ -6,6 +6,8 @@ namespace jshepler.ngu.mods.ModSave
     {
         internal static Dictionary<string, object> Values = new();
 
+        // BoostBlockSlotIDs => AutoBoostBlockSlotIDs
+
         internal static T Get<T>(string key, T defaultValue = default)
         {
             if (!Values.ContainsKey(key))
@@ -447,6 +449,18 @@ namespace jshepler.ngu.mods.ModSave
         {
             get => Get("ChallengeCompletionTimes", ChallengeTimes.BaseChallenge.InitCompletionTimes());
             set => Set("ChallengeCompletionTimes", value);
+        }
+
+        internal static List<int> AutoBoostBlockSlotIDs
+        {
+            get => Get("AutoBoostBlockSlotIDs", new List<int>());
+            set => Set("AutoBoostBlockSlotIDs", value);
+        }
+
+        internal static List<int> AutoMergeBlockSlotIDs
+        {
+            get => Get("AutoMergeBlockSlotIDs", new List<int>());
+            set => Set("AutoMergeBlockSlotIDs", value);
         }
 
         // REMINDER: NO TYPES DEFINED IN MODS ELSE NOT LOADABLE IN VANILLA

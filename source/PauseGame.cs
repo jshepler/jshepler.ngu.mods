@@ -44,7 +44,8 @@ namespace jshepler.ngu.mods
                 _timer = 0f;
             }
 
-            if (Input.GetKeyDown(KeyCode.Pause))
+            if (Input.GetKeyDown(KeyCode.Pause)
+                || (Input.GetKeyDown(KeyCode.P) && Plugin.ControlIsDown && Plugin.AltIsDown))
             {
                 IsPaused = !IsPaused;
                 Time.timeScale = IsPaused ? 0f : 1f;

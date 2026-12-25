@@ -181,7 +181,7 @@ namespace jshepler.ngu.mods
             return false;
         }
 
-        [HarmonyPrefix, HarmonyPatch(typeof(AllItemListController), "checkforBonuses")]
+        [HarmonyPrefix, HarmonyPatch(typeof(AllItemListController), "checkforBonuses"), HarmonyPriority(Priority.Last)]
         private static bool checkforBonuses(AllItemListController __instance)
         {
             if (hasFasterPaceMod)

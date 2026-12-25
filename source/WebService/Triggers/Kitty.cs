@@ -28,17 +28,33 @@ namespace jshepler.ngu.mods.WebService.Triggers
             __instance.kitty.sprite = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(.5f, .5f));
         }
 
+        [HarmonyPostfix, HarmonyPatch(typeof(TrollChallengeController), "trollKittyOn")]
+        private static void TrollChallengeController_trollKittyOn_postfix()
+        {
+            setKittyImage();
+        }
+
         [HarmonyPostfix, HarmonyPatch(typeof(TrollChallengeController), "trollKittyOff")]
         private static void TrollChallengeController_trollKittyOff_postfix()
         {
             IsRunning = false;
         }
 
+        private static void setKittyImage()
+        {
+            if (Options.TrollKitty.UseDaycareKitty.Value == false)
+                return;
+
+            Plugin.Character.allChallenges.trollChallenge.kitty.sprite = Plugin.Character.inventoryController.daycaresController.kitty.sprite;
+        }
+
         private static WaitUntil _waitUntilKittyStopped = new WaitUntil(() => !IsRunning);
         internal static IEnumerator Run()
         {
             IsRunning = true;
+            setKittyImage();
 
+            // copied from TrollChallengeController::trollKittyOn(), except for showing the box
             var kitty = Plugin.Character.allChallenges.trollChallenge.kitty;
             kitty.transform.SetAsLastSibling();
             kitty.color = Color.white;

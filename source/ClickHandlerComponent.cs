@@ -31,24 +31,28 @@ namespace jshepler.ngu.mods
             if (_onClick != null) _onClick(new ClickEventData(eventData));
         }
 
-        public void OnLeftClick(Action<PointerEventData> action)
+        public ClickHandlerComponent OnLeftClick(Action<PointerEventData> action)
         {
             _onLeftClick = action;
+            return this;
         }
 
-        public void OnMiddleClick(Action<PointerEventData> action)
+        public ClickHandlerComponent OnMiddleClick(Action<PointerEventData> action)
         {
             _onMiddleClick = action;
+            return this;
         }
 
-        public void OnRightClick(Action<PointerEventData> action)
+        public ClickHandlerComponent OnRightClick(Action<PointerEventData> action)
         {
             _onRightClick = action;
+            return this;
         }
 
-        public void OnClick(Action<ClickEventData> action)
+        public ClickHandlerComponent OnClick(Action<ClickEventData> action)
         {
             _onClick = action;
+            return this;
         }
     }
 

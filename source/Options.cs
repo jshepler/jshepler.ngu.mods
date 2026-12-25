@@ -36,6 +36,8 @@ namespace jshepler.ngu.mods
             DefaultPlayerPortait.BossId = Config.Bind("DefaultPlayerPortait", "BossId", 0, "replaces default player portrait with the portrait of boss id (enemy # from bestiary), 0 = disabled");
             DefaultPlayerPortait.Filename = Config.Bind("DefaultPlayerPortait", "Filename", "", "filename of 184x184 image in config folder, used to replace default player portrait (overrides BossId option), leave empty to disable");
             TrollKitty.Filename = Config.Bind("TrollKitty", "Filename", "", "filename of 900x600 image in config folder, used to replace troll kitty sprite, leave empty to disable");
+            TrollKitty.UseDaycareKitty = Config.Bind("TrollKitty", "UseDaycareKitty", false, "If enabled, will use current daycare kitty instead of default/custom troll kitty");
+            Gerbil.Name = Config.Bind<string>("Gerbil", "Name", null, "Replaces 'Lemmiwinks', leave blank to disable");
 
             DiggerUpgradeIndicator.Enabled = Config.Bind("DiggerUpgradeIndicator", "Enabled", false, "if enabled, digger button will light up yellow if any digger can be upgraded");
             DropTableTooltip.Enabled = Config.Bind("DropTableTooltip", "Enabled", true, "enables display of zones' Drop Table tooltip by holding the alt key");
@@ -55,6 +57,8 @@ namespace jshepler.ngu.mods
             PerkList.OrderEnabled = Config.Bind("PerkList", "Sort.Enabled", false, "When enabled, perks page will have listed perks first and in list order");
             PotionWarning.ExpireSeconds = Config.Bind("PotionWarning", "ExpireSeconds", 60f, "when potion timer drops below this number of seconds, the Sellout Shop button flashes red; 0 = disabled");
             PruneSaves.DaysToKeep = Config.Bind("PruneSaves", "DaysToKeep", 0, "When quick/auto saving, will delete saves older than value; 0 = disabled");
+            PruneSaves.FilesToKeep = Config.Bind("PruneSaves", "FilesToKeep", 0, "When pruning, keep the configured number of the most recent saves (for when most recent saves are older than DaysToKeep); 0 = disabled");
+
             Questing.AlwaysRandom = Config.Bind("Questing", "AlwaysRandom", false, "If true, new quests will always be random instead of targeting current zone");
             Questing.AutoButter = Config.Bind("Questing", "AutoButter", false, "If true, will automatically use butter when starting a major quest");
             QuirkList.FilterEnabled = Config.Bind("QuirkList", "Filter.Enabled", false, "When enabled, quirks page will be filtered to the listed quirks");
@@ -101,7 +105,8 @@ namespace jshepler.ngu.mods
             Experimental.ResetCooldownsOnFightEnd = Config.Bind("Experimental", "ResetCooldownsOnFightEnd", false, "if enabled, manual combat move cooldowns and buffs are reset on player/enemy death");
             Experimental.DisableAPConfirmation = Config.Bind("Experimental", "DisableAPConfirmation", false, "if enabled, the confirmation for AP purchases will be skipped, but an auto save will be made before doing the purchase");
             Experimental.ModPopupScaling = Config.Bind("Experimental", "ModPopupScaling", 1.0f, "additional scaling multiplier on mod popups, applied after game resolution and dpi (windows scaling)");
-            Experimental.ShepsTheme = Config.Bind("Experimental", "ShepsTheme", false, "modifies the normal theme for the adventure and rebirth screens: background color changed to the game's blue-ish color and the data panels to use the dark theme sprites");
+            Experimental.ShepsTheme = Config.Bind("Experimental", "ShepsTheme", false, "modifies the normal theme for the adventure, wandoos, and rebirth screens: background color changed to the game's blue-ish color and the data panels to use the dark theme sprites");
+            Experimental.IdleBehavior = Config.Bind("Experimental", "IdleBehavior", SleepBehavior.Default, "Default = current windows power settings; AllowScreenSleep = prevents system sleeping but allows screen to turn off (or screensaver to start); NeverSleep = prevents both system sleep and screen turning off (and no screensaver)");
 
             // when loading an old version of the cfg file, some options may have changed or been removed;
             // this will check for known things that have changed and copy values if appropriate,
@@ -221,6 +226,7 @@ namespace jshepler.ngu.mods
         internal static class PruneSaves
         {
             internal static ConfigEntry<int> DaysToKeep;
+            internal static ConfigEntry<int> FilesToKeep;
         }
 
         internal static class NotificationToasts
@@ -237,6 +243,7 @@ namespace jshepler.ngu.mods
         internal static class TrollKitty
         {
             internal static ConfigEntry<string> Filename;
+            internal static ConfigEntry<bool> UseDaycareKitty;
         }
 
         internal static class CheckForNewVersion
@@ -374,6 +381,7 @@ namespace jshepler.ngu.mods
             internal static ConfigEntry<bool> DisableAPConfirmation;
             internal static ConfigEntry<float> ModPopupScaling;
             internal static ConfigEntry<bool> ShepsTheme;
+            internal static ConfigEntry<SleepBehavior> IdleBehavior;
         }
 
         internal static class PerkList
@@ -386,6 +394,18 @@ namespace jshepler.ngu.mods
         {
             internal static ConfigEntry<bool> FilterEnabled;
             internal static ConfigEntry<bool> OrderEnabled;
+        }
+
+        internal enum SleepBehavior
+        {
+            Default = 0,
+            AllowScreenSleep = 1,
+            NeverSleep = 2
+        }
+
+        internal static class Gerbil
+        {
+            internal static ConfigEntry<string> Name;
         }
     }
 }

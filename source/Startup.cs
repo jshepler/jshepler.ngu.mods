@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Globalization;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using HarmonyLib;
 using UnityEngine;
 
@@ -24,6 +25,7 @@ namespace jshepler.ngu.mods
                 setCustomRes();
                 setCustomCulture();
                 setVersion();
+                preventSleep();
 
                 AfterStartup?.Invoke(null, EventArgs.Empty);
             };
@@ -102,6 +104,30 @@ namespace jshepler.ngu.mods
             var vn = Plugin.Character.versionNumbering.versionNumber;
             vn.text = text;
             vn.resizeTextForBestFit = true;
+        }
+
+        [DllImport("kernel32.dll", CharSet = CharSet.Auto, SetLastError = true)]
+        static extern uint SetThreadExecutionState(uint esFlags);
+
+        const uint ES_CONTINUOUS = 0x80000000;
+        const uint ES_SYSTEM_REQUIRED = 0x00000001;
+        const uint ES_DISPLAY_REQUIRED = 0x00000002;
+
+        private static void preventSleep()
+        {
+            switch (Options.Experimental.IdleBehavior.Value)
+            {
+                case Options.SleepBehavior.AllowScreenSleep:
+                    SetThreadExecutionState(ES_CONTINUOUS | ES_SYSTEM_REQUIRED);
+                    return;
+
+                case Options.SleepBehavior.NeverSleep:
+                    SetThreadExecutionState(ES_CONTINUOUS | ES_SYSTEM_REQUIRED | ES_DISPLAY_REQUIRED);
+                    return;
+
+                default:
+                    return;
+            }
         }
     }
 }

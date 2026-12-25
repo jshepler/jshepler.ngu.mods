@@ -4,7 +4,7 @@ using HarmonyLib;
 
 namespace jshepler.ngu.mods
 {
-    //[HarmonyPatch]
+    [HarmonyPatch]
     internal class FixWandoosItemBug
     {
         [HarmonyTranspiler, HarmonyPatch(typeof(ItemController), "consumeItem")]
@@ -23,6 +23,7 @@ namespace jshepler.ngu.mods
                 .MatchForward(false, new CodeMatch(i => i.IsStLoc(5)))
                 .Advance(1)
                 .RemoveInstructions(33)
+                .Advance(2)
                 .SetOpcodeAndAdvance(OpCodes.Blt);
 
             return cm.InstructionEnumeration();

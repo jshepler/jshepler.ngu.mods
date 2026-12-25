@@ -2,9 +2,9 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using System.Reflection.Emit;
 using HarmonyLib;
 using UnityEngine;
-using UnityEngine.TextCore;
 
 namespace jshepler.ngu.mods
 {
@@ -147,6 +147,16 @@ namespace jshepler.ngu.mods
                 __instance.ingredientUnitText.text = $"[{curLevel}] {__instance.ingredientUnitText.text}";
         }
 
+        [HarmonyTranspiler, HarmonyPatch(typeof(CookingController), "updateDishUI")]
+        private static IEnumerable<CodeInstruction> CookingController_updateDishUI_transpiler(IEnumerable<CodeInstruction> instructions)
+        {
+            var cm = new CodeMatcher(instructions)
+                .MatchForward(false, new CodeMatch(OpCodes.Ldstr, "#0.##"))
+                .SetOperandAndAdvance("r");
+
+            return cm.InstructionEnumeration();//.DumpToLog();
+        }
+
         [HarmonyPostfix, HarmonyPatch(typeof(CookingController), "updateDishUI")]
         private static void CookingController_updateDishUI_postfix(CookingController __instance)
         {
@@ -165,6 +175,7 @@ namespace jshepler.ngu.mods
             };
             
             __instance.nextdishTimerText.text += $"\nReady {dayString} at: {readyAt:h:mm:ss tt}";
+            __instance.dishInfoText.horizontalOverflow = HorizontalWrapMode.Overflow;
         }
 
         [HarmonyPrefix, HarmonyPatch(typeof(CookingController), "showDishInfo")]
@@ -223,8 +234,10 @@ namespace jshepler.ngu.mods
             message += $"\n\n(max = [cooking multi] × 0.005 = {max})"
                 + $"\n(min = [max] * 0.36 = {min})";
 
-            var totalBonusGain = baseExpBonus * __instance.getCurPercentofMaxScore();
+            var efficiency = __instance.getCurPercentofMaxScore();
+            var totalBonusGain = baseExpBonus * efficiency;
             message += $"\n\n   ... × [efficiency] = {totalBonusGain} (additive)"
+                + $"\n   ... × {efficiency:r}"
                 + $"\n<b>New Total Exp Gain:</b> {(curExpBonus + totalBonusGain + 1f) * 100f:###.##}%";
             character.tooltip.showOverrideTooltip(message);
 

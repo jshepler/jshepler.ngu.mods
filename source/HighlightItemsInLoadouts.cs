@@ -39,7 +39,8 @@ namespace jshepler.ngu.mods
             if (__instance.id >= 100000)
                 return;
 
-            __instance.image.color = (_highlight && InAnyLoadout(__instance.id)) ? Plugin.ButtonColor_Green : Color.white;
+            if (_highlight && InAnyLoadout(__instance.id))
+                __instance.image.color = Plugin.ButtonColor_Green;
         }
 
         private static bool InAnyLoadout(int slotId)

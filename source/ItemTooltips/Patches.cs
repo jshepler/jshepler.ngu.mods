@@ -48,7 +48,8 @@ namespace jshepler.ngu.mods.ItemTooltips
             __instance.hovered = true; // again, original OnPointerEnter() does this, so need to do it as well
 
             var messageField = Traverse.Create(__instance).Field<string>("message");
-            startTooltip(slotId, __instance.updateTooltipMessage, () => messageField.Value, showDaycareLevel: true, showEstBoostTimes: true, showEmptySlotMessage: false);
+            var isMergeSlot = slotId < character.inventoryController.totalInvMergeSlots();
+            startTooltip(slotId, __instance.updateTooltipMessage, () => messageField.Value, showDaycareLevel: true, showEstBoostTimes: true, showBlocked: isMergeSlot, showEmptySlotMessage: false);
 
             return false;
         }
@@ -100,7 +101,7 @@ namespace jshepler.ngu.mods.ItemTooltips
                 __instance.hovered = true;
 
             var messageField = Traverse.Create(__instance).Field<string>("message");
-            startTooltip(slotId, __instance.updateTooltipMessage, () => messageField.Value, showDaycareLevel: true, showEstBoostTimes: true);
+            startTooltip(slotId, __instance.updateTooltipMessage, () => messageField.Value, showDaycareLevel: true, showEstBoostTimes: true, showBlocked: true);
 
             return false;
         }
@@ -122,12 +123,13 @@ namespace jshepler.ngu.mods.ItemTooltips
             , Func<string> getMessage
             , bool showDaycareLevel = false
             , bool showEstBoostTimes = false
+            , bool showBlocked = false
             , bool showEmptySlotMessage = true)
         {
             if (tooltip != null)
                 stopTooltip();
 
-            tooltip = new ItemTooltip(slotId, updateMessage, getMessage, showDaycareLevel, showEstBoostTimes, showEmptySlotMessage);
+            tooltip = new ItemTooltip(slotId, updateMessage, getMessage, showDaycareLevel, showEstBoostTimes, showBlocked, showEmptySlotMessage);
             tooltip.Show();
         }
 

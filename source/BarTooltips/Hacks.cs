@@ -57,6 +57,10 @@ namespace jshepler.ngu.mods.BarTooltips
             {
                 var secondsToTarget = GetSecondsToTarget(id);
                 text += $"\n<b>Time to Target:</b> {NumberOutput.timeOutput(secondsToTarget)}";
+
+                //var r3 = hack.res3 > 0 ? hack.res3 : character.totalCapRes3();
+                //var method3Seconds = _calc[id].method3(hack.level, hack.target, r3, hack.progress);
+                //text += $"\n         (method3): {NumberOutput.timeOutput(method3Seconds)}";
             }
 
             var msGained = __instance.numMilestonesReached(id);

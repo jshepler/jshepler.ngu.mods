@@ -25,6 +25,7 @@ namespace jshepler.ngu.mods
             _advancedTraining = character.advancedTrainingController;
         }
 
+        // this makes the tooltip upgrade every 0.1s instead of every 1.0s
         [HarmonyTranspiler, HarmonyPatch(typeof(ButtonShower), "showTitanTimers")]
         private static IEnumerable<CodeInstruction> ButtonShower_showTitanTimers_transpiler(IEnumerable<CodeInstruction> instructions)
         {

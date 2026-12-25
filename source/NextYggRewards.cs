@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections;
+using System.Reflection;
 using HarmonyLib;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -14,6 +15,33 @@ namespace jshepler.ngu.mods
 
         private static bool _expDiggerActive => Plugin.Character.diggers.diggers[11].active;
         private static bool _ppDiggerActive => Plugin.Character.diggers.diggers[8].active;
+
+        private static int _tierOffset = 0;
+
+        [HarmonyPrepare]
+        private static void prep(MethodBase method)
+        {
+            if (method != null)
+                return;
+
+            Plugin.OnUpdate += delegate
+            {
+                if (!Plugin.Character.InMenu(Menu.Yggdrasil))
+                    return;
+
+                if (Input.GetKeyUp(KeyCode.LeftAlt) || Input.GetKeyUp(KeyCode.RightAlt))
+                    _tierOffset = 0;
+
+                if (!Plugin.AltIsDown)
+                    return;
+
+                if (Input.GetKeyDown(KeyCode.UpArrow))
+                    _tierOffset++;
+
+                if (Input.GetKeyDown(KeyCode.DownArrow))
+                    _tierOffset--;
+            };
+        }
 
         [HarmonyPostfix, HarmonyPatch(typeof(FruitController), "Start")]
         private static void FruitController_Start_postfix(FruitController __instance)
@@ -32,6 +60,8 @@ namespace jshepler.ngu.mods
 
                 if (fc.character.yggdrasil.fruits[fc.id].maxTier > 0)
                     _coroutine = Plugin.BeginCoroutine(ShowTooltip(fc));
+
+                _tierOffset = 0;
             };
         }
 
@@ -94,9 +124,29 @@ namespace jshepler.ngu.mods
             return text;
         }
 
+        private static int getTier(FruitController fc)
+        {
+            var tier = fc.harvestTier(fc.id);
+            var adjusted = tier + _tierOffset;
+
+            if (adjusted > 24)
+            {
+                adjusted = 24;
+                _tierOffset = 24 - tier;
+            }
+
+            if (adjusted < 0)
+            {
+                adjusted = 0;
+                _tierOffset = 0 - tier;
+            }
+
+            return adjusted;
+        }
+
         private static Func<float, string> showMulti = value => $"<size=10>x</size>{value:#,##0.####}";
 
-        private static string Seeds(FruitController fc, float tierFactor, float poop, bool harvest = false)
+        private static string Seeds(FruitController fc, float tierFactor, int tier, float poop, bool harvest = false)
         {
             var character = fc.character;
 
@@ -108,7 +158,7 @@ namespace jshepler.ngu.mods
             var fh = character.adventureController.itopod.totalHarvestBonus(fc.id);
 
             var text = $"\n\n<b>Base Seeds:</b> {baseSeeds}"
-                + $"\n<b>Tier Factor:</b> {showMulti(tierFactor)}";
+                + $"\n<b>Tier Factor:</b> {showMulti(tierFactor)} (tier: {tier})";
 
             if (equip > 1.0f)
                 text += $"\n<b>Equipment:</b> {showMulti(equip)}";
@@ -136,22 +186,24 @@ namespace jshepler.ngu.mods
 
         private static string Harvest(FruitController fc)
         {
-            var tierFactor = fc.tierFactor(fc.harvestTier(fc.id));
-            var poopMulti = poopBonus(fc.id);
+            var tier = getTier(fc);
+            var tierFactor = fc.tierFactor(tier);
+            var poopMulti = poopBonus(fc);
 
             var seeds = fc.harvestSeedReward(fc.id, tierFactor, poopMulti);
             var text = $"+{fc.character.display(seeds)} seeds";
 
             if (Plugin.AltIsDown)
-                text += Seeds(fc, tierFactor, poopMulti, true);
+                text += Seeds(fc, tierFactor, tier, poopMulti, true);
 
             return text;
         }
 
         private static string Mayo(FruitController fc)
         {
-            var tierFactor = Mathf.Pow(fc.harvestTier(fc.id), 1.1f);
-            var poopMulti = poopBonus(fc.id);
+            var tier = getTier(fc);
+            var tierFactor = Mathf.Pow(tier, 1.1f);
+            var poopMulti = poopBonus(fc);
             var seeds = fc.seedReward(fc.id, (int)tierFactor, poopMulti);
             var mayoSpeed = fc.character.cardsController.totalMayoSpeed();
             var mayo = tierFactor * 0.025f * mayoSpeed * poopMulti;
@@ -163,20 +215,21 @@ namespace jshepler.ngu.mods
                 return text;
 
             text += "\n\n<b>Base Mayo:</b> 0.025"
-                + $"\n<b>Tier Factor:</b> {showMulti(tierFactor)}"
+                + $"\n<b>Tier Factor:</b> {showMulti(tierFactor)} (tier: {tier})"
                 + $"\n<b>Mayo Speed:</b> {showMulti(mayoSpeed)}";
 
             if(poopMulti > 1.0f)
                 text += $"\n<b>Poop:</b> {showMulti(poopMulti)}";
 
-            text += Seeds(fc, (int)tierFactor, poopMulti);
+            text += Seeds(fc, tierFactor, tier, poopMulti);
             return text;
         }
 
         private static string FoG(FruitController fc)
         {
-            var tierFactor = fc.tierFactor(fc.harvestTier(0));
-            var poopMulti = poopBonus(0);
+            var tier = getTier(fc);
+            var tierFactor = fc.tierFactor(tier);
+            var poopMulti = poopBonus(fc);
             var seeds = fc.seedReward(0, tierFactor, poopMulti);
 
             var character = fc.character;
@@ -191,8 +244,8 @@ namespace jshepler.ngu.mods
             if (!Plugin.AltIsDown)
                 return text;
 
-            text += $"\n\n<b>Gross GPS (1hr):</b> {character.display(goldPerHour)}"
-                + $"\n<b>Tier Factor:</b> {showMulti(tierFactor)}";
+            text += $"\n\n<b>Gross GPS (30mins):</b> {character.display(goldPerHour)}"
+                + $"\n<b>Tier Factor:</b> {showMulti(tierFactor)} (tier: {tier})";
 
             if (poopMulti > 1.0f)
                 text += $"\n<b>Poop:</b> {showMulti(poopMulti)}";
@@ -200,14 +253,15 @@ namespace jshepler.ngu.mods
             if (fh > 1.0f)
                 text += $"\n<b>First Harvest:</b> {showMulti(fh)}";
 
-            text += Seeds(fc, tierFactor, poopMulti);
+            text += Seeds(fc, tierFactor, tier, poopMulti);
             return text;
         }
 
         private static string FoPa(FruitController fc)
         {
-            var tierFactor = fc.tierFactor(fc.harvestTier(1));
-            var poopMulti = poopBonus(1);
+            var tier = getTier(fc);
+            var tierFactor = fc.tierFactor(tier);
+            var poopMulti = poopBonus(fc);
             var seeds = fc.seedReward(1, tierFactor, poopMulti);
 
             var character = fc.character;
@@ -226,7 +280,7 @@ namespace jshepler.ngu.mods
                 return text;
 
             text += "\n\n<b>Base Levels:</b> 1"
-                + $"\n<b>Tier Factor:</b> {showMulti(tierFactor)}";
+                + $"\n<b>Tier Factor:</b> {showMulti(tierFactor)} (tier: {tier})";
 
             if (ngu > 1.0f)
                 text += $"\n<b>NGU YGG:</b> {showMulti(ngu)}";
@@ -240,14 +294,15 @@ namespace jshepler.ngu.mods
             if (fh > 1.0f)
                 text += $"\n<b>First Harvest:</b> {showMulti(fh)}";
 
-            text += Seeds(fc, tierFactor, poopMulti);
+            text += Seeds(fc, tierFactor, tier, poopMulti);
             return text;
         }
 
         private static string FoA(FruitController fc)
         {
-            var tierFactor = fc.tierFactor(fc.harvestTier(2));
-            var poopMulti = poopBonus(2);
+            var tier = getTier(fc);
+            var tierFactor = fc.tierFactor(tier);
+            var poopMulti = poopBonus(fc);
             var seeds = fc.seedReward(2, tierFactor, poopMulti);
 
             var character = fc.character;
@@ -269,7 +324,7 @@ namespace jshepler.ngu.mods
                 return text;
 
             text += $"\n\n<b>Base Tough (5th root):</b> {baseT}"
-                + $"\n<b>Tier Factor:</b> {showMulti(tierFactor)}";
+                + $"\n<b>Tier Factor:</b> {showMulti(tierFactor)} (tier: {tier})";
 
             if (ngu > 1.0f)
                 text += $"\n<b>NGU YGG:</b> {showMulti(ngu)}";
@@ -283,14 +338,15 @@ namespace jshepler.ngu.mods
             if (fh > 1.0f)
                 text += $"\n<b>First Harvest:</b> {showMulti(fh)}";
 
-            text += Seeds(fc, tierFactor, poopMulti);
+            text += Seeds(fc, tierFactor, tier, poopMulti);
             return text;
         }
 
         private static string FoK(FruitController fc)
         {
-            var tierFactor = fc.tierFactor(fc.harvestTier(3));
-            var poopMulti = poopBonus(3);
+            var tier = getTier(fc);
+            var tierFactor = fc.tierFactor(tier);
+            var poopMulti = poopBonus(fc);
             var seeds = fc.seedReward(3, tierFactor, poopMulti);
 
             var character = fc.character;
@@ -318,7 +374,7 @@ namespace jshepler.ngu.mods
                 return text;
 
             text += "\n\n<b>Base EXP:</b> 5"
-                + $"\n<b>Tier Factor:</b> {showMulti(tierFactor)}";
+                + $"\n<b>Tier Factor:</b> {showMulti(tierFactor)} (tier: {tier})";
 
             if (perks > 1)
                 text += $"\n<b>Perks:</b> {showMulti(perks)}";
@@ -338,14 +394,15 @@ namespace jshepler.ngu.mods
             var globalExpMulti = character.checkExpAdded(10000L) / 10000f;
             text += $"\n<b>Global EXP Multi:</b> {showMulti(globalExpMulti)}";
 
-            text += Seeds(fc, tierFactor, poopMulti);
+            text += Seeds(fc, tierFactor, tier, poopMulti);
             return text;
         }
 
         private static string POM(FruitController fc)
         {
-            var tierFactor = fc.tierFactor(fc.harvestTier(4));
-            var poopMulti = poopBonus(4);
+            var tier = getTier(fc);
+            var tierFactor = fc.tierFactor(tier);
+            var poopMulti = poopBonus(fc);
             var seeds = fc.harvestSeedReward(4, tierFactor, poopMulti);
 
             var text = $"+{fc.character.display(seeds)} seeds";
@@ -353,14 +410,15 @@ namespace jshepler.ngu.mods
             if (!Plugin.AltIsDown)
                 return text;
 
-            text += Seeds(fc, tierFactor, poopMulti, true);
+            text += Seeds(fc, tierFactor, tier, poopMulti, true);
             return text;
         }
 
         private static string FoL(FruitController fc)
         {
-            var tierFactor = fc.tierFactor(fc.harvestTier(5));
-            var poopMulti = poopBonus(5);
+            var tier = getTier(fc);
+            var tierFactor = fc.tierFactor(tier);
+            var poopMulti = poopBonus(fc);
             var seeds = fc.seedReward(5, tierFactor, poopMulti);
 
             var character = fc.character;
@@ -381,7 +439,7 @@ namespace jshepler.ngu.mods
                 return text;
 
             text += $"\n\n<b>Base Levels:</b> {baseLevels}"
-                + $"\n<b>Tier Factor:</b> {showMulti(tierFactor)}";
+                + $"\n<b>Tier Factor:</b> {showMulti(tierFactor)} (tier: {tier})";
 
             if (ngu > 1.0f)
                 text += $"\n<b>NGU YGG:</b> {showMulti(ngu)}";
@@ -395,14 +453,15 @@ namespace jshepler.ngu.mods
             if (fh > 1.0f)
                 text += $"\n<b>First Harvest:</b> {showMulti(fh)}";
 
-            text += Seeds(fc, tierFactor, poopMulti);
+            text += Seeds(fc, tierFactor, tier, poopMulti);
             return text;
         }
 
         private static string FoPb(FruitController fc)
         {
-            var tierFactor = fc.tierFactor(fc.harvestTier(6));
-            var poopMulti = poopBonus(6);
+            var tier = getTier(fc);
+            var tierFactor = fc.tierFactor(tier);
+            var poopMulti = poopBonus(fc);
             var seeds = fc.seedReward(6, tierFactor, poopMulti);
 
             var character = fc.character;
@@ -423,7 +482,7 @@ namespace jshepler.ngu.mods
                 return text;
 
             text += $"\n\n<b>Base Levels:</b> {baseLevels}"
-                + $"\n<b>Tier Factor:</b> {showMulti(tierFactor)}";
+                + $"\n<b>Tier Factor:</b> {showMulti(tierFactor)} (tier: {tier})";
 
             if (ngu > 1.0f)
                 text += $"\n<b>NGU YGG:</b> {showMulti(ngu)}";
@@ -437,14 +496,15 @@ namespace jshepler.ngu.mods
             if (fh > 1.0f)
                 text += $"\n<b>First Harvest:</b> {showMulti(fh)}";
 
-            text += Seeds(fc, tierFactor, poopMulti);
+            text += Seeds(fc, tierFactor, tier, poopMulti);
             return text;
         }
 
         private static string FoAP(FruitController fc)
         {
-            var tierFactor = fc.tierFactor(fc.harvestTier(7));
-            var poopMulti = poopBonus(7);
+            var tier = getTier(fc);
+            var tierFactor = fc.tierFactor(tier);
+            var poopMulti = poopBonus(fc);
             var seeds = fc.seedReward(7, tierFactor, poopMulti);
 
             var character = fc.character;
@@ -459,7 +519,7 @@ namespace jshepler.ngu.mods
                 return text;
 
             text += "\n\n<b>Base AP:</b> 15"
-                + $"\n<b>Tier Factor:</b> {showMulti(tierFactor)}";
+                + $"\n<b>Tier Factor:</b> {showMulti(tierFactor)} (tier: {tier})";
 
             if (poopMulti > 1.0f)
                 text += $"\n<b>Poop:</b> {showMulti(poopMulti)}";
@@ -470,14 +530,15 @@ namespace jshepler.ngu.mods
             var globalAPMulti = character.checkAPAdded(10000L) / 10000f;
             text += $"\n<b>Global AP Multi:</b> {showMulti(globalAPMulti)}";
 
-            text += Seeds(fc, tierFactor, poopMulti);
+            text += Seeds(fc, tierFactor, tier, poopMulti);
             return text;
         }
 
         private static string FoN(FruitController fc)
         {
-            var tierFactor = fc.tierFactor(fc.harvestTier(8));
-            var poopMulti = poopBonus(8);
+            var tier = getTier(fc);
+            var tierFactor = fc.tierFactor(tier);
+            var poopMulti = poopBonus(fc);
             var seeds = fc.seedReward(8, tierFactor, poopMulti);
 
             var character = fc.character;
@@ -498,7 +559,7 @@ namespace jshepler.ngu.mods
                 return text;
 
             text += $"\n\n<b>Base Levels:</b> {baseLevels}"
-                + $"\n<b>Tier Factor:</b> {showMulti(tierFactor)}";
+                + $"\n<b>Tier Factor:</b> {showMulti(tierFactor)} (tier: {tier})";
 
             if (ngu > 1.0f)
                 text += $"\n<b>NGU YGG:</b> {showMulti(ngu)}";
@@ -512,14 +573,15 @@ namespace jshepler.ngu.mods
             if (fh > 1.0f)
                 text += $"\n<b>First Harvest:</b> {showMulti(fh)}";
 
-            text += Seeds(fc, tierFactor, poopMulti);
+            text += Seeds(fc, tierFactor, tier, poopMulti);
             return text;
         }
 
         private static string FoR(FruitController fc)
         {
-            var tierFactor = fc.tierFactor(fc.harvestTier(9));
-            var poopMulti = poopBonus(9);
+            var tier = getTier(fc);
+            var tierFactor = fc.tierFactor(tier);
+            var poopMulti = poopBonus(fc);
             var seeds = fc.seedReward(9, tierFactor, poopMulti);
 
             var character = fc.character;
@@ -542,7 +604,7 @@ namespace jshepler.ngu.mods
                 return text;
 
             text += "\n\n<b>Base PPP:</b> 60,000"
-                + $"\n<b>Tier Factor:</b> {showMulti(tierFactor)}";
+                + $"\n<b>Tier Factor:</b> {showMulti(tierFactor)} (tier: {tier})";
 
             if (ygg > 1.0f)
                 text += $"\n<b>YGG Yield:</b> {showMulti(ygg)}";
@@ -554,15 +616,16 @@ namespace jshepler.ngu.mods
                 text += $"\n<b>First Harvest:</b> {showMulti(fh)}";
 
             text += $"\n<b>Global PPP Multi (w/o pills):</b> {showMulti(globalPPPMulti)}"
-                + Seeds(fc, tierFactor, poopMulti);
+                + Seeds(fc, tierFactor, tier, poopMulti);
 
             return text;
         }
 
         private static string Guff1(FruitController fc)
         {
-            var tierFactor = fc.tierFactor(fc.harvestTier(10));
-            var poopMulti = poopBonus(10);
+            var tier = getTier(fc);
+            var tierFactor = fc.tierFactor(tier);
+            var poopMulti = poopBonus(fc);
             var seeds = fc.seedReward(10, tierFactor, poopMulti);
 
             var character = fc.character;
@@ -581,7 +644,7 @@ namespace jshepler.ngu.mods
                 return text;
 
             text += "\n\n<b>Base Levels:</b> 0.5"
-                + $"\n<b>Tier Factor:</b> {showMulti(tierFactor)}";
+                + $"\n<b>Tier Factor:</b> {showMulti(tierFactor)} (tier: {tier})";
 
             if (wish > 1.0f)
                 text += $"\n<b>Wish 60:</b> {showMulti(wish)}";
@@ -595,14 +658,15 @@ namespace jshepler.ngu.mods
             if (fh > 1.0f)
                 text += $"\n<b>First Harvest:</b> {showMulti(fh)}";
 
-            text += Seeds(fc, tierFactor, poopMulti);
+            text += Seeds(fc, tierFactor, tier, poopMulti);
             return text;
         }
 
         private static string FoPd(FruitController fc)
         {
-            var tierFactor = fc.tierFactor(fc.harvestTier(11));
-            var poopMulti = poopBonus(11);
+            var tier = getTier(fc);
+            var tierFactor = fc.tierFactor(tier);
+            var poopMulti = poopBonus(fc);
             var seeds = fc.seedReward(11, tierFactor, poopMulti);
 
             var character = fc.character;
@@ -623,7 +687,7 @@ namespace jshepler.ngu.mods
                 return text;
 
             text += $"\n\n<b>Base Levels:</b> {baseLevels}"
-                + $"\n<b>Tier Factor:</b> {showMulti(tierFactor)}";
+                + $"\n<b>Tier Factor:</b> {showMulti(tierFactor)} (tier: {tier})";
 
             if (ngu > 1.0f)
                 text += $"\n<b>NGU YGG:</b> {showMulti(ngu)}";
@@ -637,28 +701,30 @@ namespace jshepler.ngu.mods
             if (fh > 1.0f)
                 text += $"\n<b>First Harvest:</b> {showMulti(fh)}";
 
-            text += Seeds(fc, tierFactor, poopMulti);
+            text += Seeds(fc, tierFactor, tier, poopMulti);
             return text;
         }
 
         private static string Watermelon(FruitController fc)
         {
-            var tierFactor = fc.tierFactor(fc.harvestTier(12));
-            var poopMulti = poopBonus(12);
+            var tier = getTier(fc);
+            var tierFactor = fc.tierFactor(tier);
+            var poopMulti = poopBonus(fc);
             var seeds = fc.harvestSeedReward(12, tierFactor, poopMulti);
 
             var text = $"+{fc.character.display(seeds)} seeds";
             if (!Plugin.AltIsDown)
                 return text;
 
-            text += Seeds(fc, tierFactor, poopMulti, true);
+            text += Seeds(fc, tierFactor, tier, poopMulti, true);
             return text;
         }
 
         private static string Guff2(FruitController fc)
         {
-            var tierFactor = fc.tierFactor(fc.harvestTier(13));
-            var poopMulti = poopBonus(13);
+            var tier = getTier(fc);
+            var tierFactor = fc.tierFactor(tier);
+            var poopMulti = poopBonus(fc);
             var seeds = fc.seedReward(13, tierFactor, poopMulti);
 
             var character = fc.character;
@@ -674,7 +740,7 @@ namespace jshepler.ngu.mods
                 return text;
 
             text += "\n\n<b>Base Levels:</b> 0.1"
-                + $"\n<b>Tier Factor:</b> {showMulti(tierFactor)}";
+                + $"\n<b>Tier Factor:</b> {showMulti(tierFactor)} (tier: {tier})";
 
             if (ygg > 1.0f)
                 text += $"\n<b>YGG Yield:</b> {showMulti(ygg)}";
@@ -685,14 +751,15 @@ namespace jshepler.ngu.mods
             if (fh > 1.0f)
                 text += $"\n<b>First Harvest:</b> {showMulti(fh)}";
 
-            text += Seeds(fc, tierFactor, poopMulti);
+            text += Seeds(fc, tierFactor, tier, poopMulti);
             return text;
         }
 
         private static string FoQ(FruitController fc)
         {
-            var tier = fc.harvestTier(14);
-            var poopMulti = poopBonus(14);
+            var tier = getTier(fc);
+            //var tier = fc.harvestTier(14);
+            var poopMulti = poopBonus(fc);
             var seeds = fc.seedReward(14, tier, poopMulti);
 
             var character = fc.character;
@@ -712,7 +779,7 @@ namespace jshepler.ngu.mods
                 return text;
 
             text += "\n\n<b>Base QP:</b> 3"
-                + $"\n<b>Tier Factor:</b> {showMulti(tier)}";
+                + $"\n<b>Tier Factor:</b> {showMulti(tier)} (tier: {tier})";
 
             if (ygg > 1.0f)
                 text += $"\n<b>YGG Yield:</b> {showMulti(ygg)}";
@@ -724,24 +791,22 @@ namespace jshepler.ngu.mods
                 text += $"\n<b>First Harvest:</b> {showMulti(fh)}";
 
             text += $"\n<b>Global QP Multi (w/o butter):</b> {showMulti(globalQPMulti)}"
-                + Seeds(fc, tier, poopMulti);
+                + Seeds(fc, tier, tier, poopMulti);
 
             return text;
         }
 
-        private static float poopBonus(int fruitId)
+        private static float poopBonus(FruitController fc)
         {
-            var character = Plugin.Character;
-            var fruit = character.yggdrasil.fruits[fruitId];
-
+            var fruit = fc.character.yggdrasil.fruits[fc.id];
             if (!fruit.usePoop)
                 return 1f;
 
-            var currentTier = character.yggdrasilController.fruits[0].harvestTier(fruitId);
-            if (character.settings.poopOnlyMaxTier && currentTier < fruit.maxTier)
+            var tier = getTier(fc);
+            if (fc.character.settings.poopOnlyMaxTier && tier < fruit.maxTier)
                 return 1f;
 
-            return character.allArbitrary.poopModifier();
+            return fc.character.allArbitrary.poopModifier();
         }
     }
 }

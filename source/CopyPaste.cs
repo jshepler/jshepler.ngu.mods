@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Linq;
 using HarmonyLib;
 using UnityEngine;
 
@@ -17,13 +18,13 @@ namespace jshepler.ngu.mods
                 if (!Plugin.Character.InMenu(Menu.Wishes))
                     return;
 
-                if (Input.GetKeyDown(KeyCode.C) && Input.GetKey(KeyCode.LeftControl))
+                if (Input.GetKeyDown(KeyCode.C) && Plugin.ControlIsDown)
                 {
                     copiedWish = Plugin.Character.wishes.wishes[__instance.curSelectedWish];
                     Plugin.ShowOverrideNotification("wish resource allocations copied", 1);
                 }
 
-                if (Input.GetKeyDown(KeyCode.V) && Input.GetKey(KeyCode.LeftControl))
+                if (Input.GetKeyDown(KeyCode.V) && Plugin.ControlIsDown)
                 {
                     if (copiedWish == null)
                         return;
@@ -31,6 +32,11 @@ namespace jshepler.ngu.mods
                     var character = Plugin.Character;
                     var id = __instance.curSelectedWish;
                     var wish = character.wishes.wishes[id];
+
+                    var maxSlots = Plugin.Character.wishesController.curWishSlots();
+                    var slotted = Wishes.PartiallyRunningWishes;
+                    if (slotted.Count() >= maxSlots && !slotted.Any(w => w.Id == id))
+                        return;
 
                     character.idleEnergy += wish.energy;
                     var amount = Math.Min(copiedWish.energy, character.idleEnergy);

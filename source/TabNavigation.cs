@@ -118,6 +118,12 @@ namespace jshepler.ngu.mods
             _fields.Add(Menu.EXP_Misc, [__instance.attackInput, __instance.defenseInput]);
         }
 
+        [HarmonyPostfix, HarmonyPatch(typeof(AdventureController), "Start")]
+        private static void AdventureController_Start_prefix(AdventureController __instance)
+        {
+            _fields.Add(Menu.Adventure, [__instance.itopodStartInput, __instance.itopodEndInput]);
+        }
+
         private static void OnUpdate(object sender, EventArgs e)
         {
             if (!Input.GetKeyDown(KeyCode.Tab) || !Plugin.InputFieldHasFocus)

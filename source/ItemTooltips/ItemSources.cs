@@ -57,6 +57,9 @@ namespace jshepler.ngu.mods.ItemTooltips
 
                 if (zone.QuestItemDrop != null && (int)zone.QuestItemDrop.QuestItem == itemId)
                     sources.Add($"<b>{zName}:</b> Quest Item");
+
+                if (itemId == (int)Items.Tutorial_Flubber && zoneId == 0)
+                    sources.Add($"<b>{zName}:</b> special drop from any enemy");
             }
 
             return $"\n\n<b>source(s):</b>\n{string.Join("\n", sources)}";

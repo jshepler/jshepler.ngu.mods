@@ -203,9 +203,20 @@ namespace jshepler.ngu.mods
                     break;
             }
 
+            var didUnlockQuest = effectiveBossId switch
+            {
+                132 => Plugin.Character.adventure.titan6Unlocked,
+                426 => Plugin.Character.adventure.titan7Unlocked,
+                467 => Plugin.Character.adventure.titan8Unlocked,
+                491 => Plugin.Character.adventure.titan9Unlocked,
+                _ => true
+            };
+
+            var lockIcon = didUnlockQuest ? string.Empty : "[L]";// "\u26BF \u26D3 \u2616 \u2617 \u25A0 \u2022 \u2020";// "🔒";
+
             var unlocked = Plugin.Character.effectiveBossID() >= effectiveBossId;
             var pos = s.IndexOf('<');
-            s = s.Insert(pos, $"<color={(unlocked ? "green" : "red")}>{bossNumber}</color>: ");
+            s = s.Insert(pos, $"<color={(unlocked ? "green" : "red")}>{bossNumber}</color>: {lockIcon} ");
 
             return s;
         }

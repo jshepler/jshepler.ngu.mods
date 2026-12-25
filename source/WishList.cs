@@ -56,6 +56,9 @@ namespace jshepler.ngu.mods
 
             Plugin.OnOfflineProgressionComplete += (o, e) =>
             {
+                if (!_controller.character.wishes.wishesOn)
+                    return;
+
                 // select first running/visible wish when loading a save
                 _controller.constructList();
                 if (_controller.curValidUpgradesList.Count > 0)

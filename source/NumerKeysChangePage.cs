@@ -57,6 +57,7 @@ namespace jshepler.ngu.mods
 
                 case Menu.Adventure:
                 case Menu.Cooking:
+                case Menu.AdvancedTraining:
                     if (Plugin.AltIsDown)
                     {
                         equipLoadout(numberKey - 1, true);

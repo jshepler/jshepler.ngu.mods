@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using UnityEngine;
 
@@ -11,11 +13,15 @@ namespace jshepler.ngu.mods.ItemTooltips
         private bool _showDaycareLevel;
         private bool _showEstBoostTimes;
         private bool _showEmptySlotMessage;
+        private bool _showBlocked;
 
         private Action _updateMessage;
         private Func<string> _getMessage;
 
         private Coroutine _cor = null;
+
+        private static List<int> _boostBlockSlotIDs => ModSave.Data.AutoBoostBlockSlotIDs;
+        private static List<int> _mergeBlockSlotIDs => ModSave.Data.AutoMergeBlockSlotIDs;
 
         internal ItemTooltip(
             int slotId
@@ -23,6 +29,7 @@ namespace jshepler.ngu.mods.ItemTooltips
             , Func<string> getMessage
             , bool showDaycareLevel = false
             , bool showEstBoostTimes = false
+            , bool showBlocked = false
             , bool showEmptySlotMessage = true)
         {
             _slotId = slotId;
@@ -30,6 +37,7 @@ namespace jshepler.ngu.mods.ItemTooltips
             _getMessage = getMessage;
             _showDaycareLevel = showDaycareLevel;
             _showEstBoostTimes = showEstBoostTimes;
+            _showBlocked = showBlocked;
             _showEmptySlotMessage = showEmptySlotMessage;
         }
 
@@ -88,6 +96,17 @@ namespace jshepler.ngu.mods.ItemTooltips
 
                 if (Plugin.AltIsDown)
                     sb.Append(ItemSources.BuildString(item));
+
+                if (_showBlocked)
+                {
+                    var list = new List<string>();
+                    if (_mergeBlockSlotIDs.Contains(_slotId))
+                        list.Add("Merge");
+                    if (_boostBlockSlotIDs.Contains(_slotId))
+                        list.Add("Boost");
+                    if (list.Count > 0)
+                        sb.Append($"\n\n<color=red>[<b>Blocking Auto {string.Join(" and ", list)}]</b></color>");
+                }
 
                 character.tooltip.showOverrideTooltip(sb.ToString());
                 yield return _wait;

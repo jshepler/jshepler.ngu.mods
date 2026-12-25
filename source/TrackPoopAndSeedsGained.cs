@@ -97,7 +97,7 @@ namespace jshepler.ngu.mods
                 _lastSeedCount = seeds;
                 _lastPoopCount = poop;
 
-                if (Input.GetKeyDown(KeyCode.P) && !Plugin.InputFieldHasFocus)
+                if (Input.GetKeyDown(KeyCode.P) && !Plugin.ControlIsDown && !Plugin.AltIsDown && !Plugin.InputFieldHasFocus)
                     _fart.fart();
             };
         }
